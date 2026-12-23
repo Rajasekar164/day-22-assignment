@@ -1,9 +1,25 @@
 
 import { NextResponse } from "next/server";
+import { connection } from "next/server";
 import { bookings } from "@/lib/bookings";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export async function GET(request: Request) {
+  await connection();
+
   try {
+    const authorized = await requireAdmin();
+
+    if (!authorized) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Forbidden: Admin access required",
+        },
+        { status: 403 }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
 
     const from = searchParams.get("from") || "2026-01-01";
@@ -85,9 +101,14 @@ export async function GET(request: Request) {
       categorySummary,
       departmentSummary,
     });
-  } catch {
+  } catch (error) {
+    console.error("Summary API error:", error);
+
     return NextResponse.json(
-      { success: false, message: "Unable to generate spending summary" },
+      {
+        success: false,
+        message: "Unable to generate spending summary",
+      },
       { status: 500 }
     );
   }

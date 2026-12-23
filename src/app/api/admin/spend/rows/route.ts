@@ -1,9 +1,25 @@
 
 import { NextResponse } from "next/server";
+import { connection } from "next/server";
 import { bookings } from "@/lib/bookings";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export async function GET(request: Request) {
+  await connection();
+
   try {
+    const authorized = await requireAdmin();
+
+    if (!authorized) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Forbidden: Admin access required",
+        },
+        { status: 403 }
+      );
+    }
+
     const { searchParams } = new URL(request.url);
 
     const from = searchParams.get("from") || "2026-01-01";
@@ -23,7 +39,8 @@ export async function GET(request: Request) {
     );
 
     const sort = searchParams.get("sort") || "date";
-    const order = searchParams.get("order") === "asc" ? "asc" : "desc";
+    const order =
+      searchParams.get("order") === "asc" ? "asc" : "desc";
 
     const filtered = bookings.filter((booking) => {
       return (
@@ -49,7 +66,6 @@ export async function GET(request: Request) {
 
     const total = filtered.length;
     const totalPages = Math.max(1, Math.ceil(total / pageSize));
-
     const safePage = Math.min(page, totalPages);
 
     const startIndex = (safePage - 1) * pageSize;
@@ -71,7 +87,9 @@ export async function GET(request: Request) {
         showingTo: Math.min(startIndex + pageSize, total),
       },
     });
-  } catch {
+  } catch (error) {
+    console.error("Rows API error:", error);
+
     return NextResponse.json(
       {
         success: false,
