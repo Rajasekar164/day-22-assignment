@@ -1,20 +1,37 @@
+
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { LockKeyhole, ArrowRight, ShieldCheck } from "lucide-react";
+import {
+  ShieldCheck,
+  LockKeyhole,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  LayoutDashboard,
+  ChartNoAxesCombined,
+} from "lucide-react";
+import styles from "./login.module.css";
 
 export default function AdminLoginPage() {
   const router = useRouter();
 
   const [accessKey, setAccessKey] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
+
+    if (!accessKey.trim()) {
+      setError("Please enter your admin access key.");
+      return;
+    }
+
     setLoading(true);
+    setError("");
 
     try {
       const response = await fetch("/api/admin/login", {
@@ -42,76 +59,151 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-[#f4f7f5] px-5 py-10">
-      <section className="w-full max-w-md overflow-hidden rounded-2xl border border-[#e3ebe6] bg-white shadow-xl">
-        <div className="bg-[#102d24] px-8 py-9 text-white">
-          <div className="mb-7 flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#10a77b] text-2xl font-bold">
-              G
+    <main className={styles.loginPage}>
+      <section className={styles.loginContainer}>
+        {/* Left branding section */}
+        <div className={styles.brandPanel}>
+          <div className={styles.brandContent}>
+            <div className={styles.brandLogo}>
+              <span className={styles.logoMark}>G</span>
+              <span className={styles.brandName}>Grandway</span>
             </div>
-            <span className="text-2xl font-bold tracking-tight">
-              Grandway
-            </span>
+
+            <div className={styles.brandMessage}>
+              <span className={styles.eyebrow}>
+                <span className={styles.statusDot} />
+                ADMINISTRATION PORTAL
+              </span>
+
+              <h1>
+                Your business.
+                <br />
+                Your insights.
+                <br />
+                <span>One dashboard.</span>
+              </h1>
+
+              <p>
+                A smarter way to understand travel expenses,
+                monitor bookings and make informed financial decisions.
+              </p>
+            </div>
+
+            <div className={styles.brandFeatures}>
+              <div className={styles.featureItem}>
+                <ChartNoAxesCombined size={19} />
+                <span>Financial Analytics</span>
+              </div>
+
+              <div className={styles.featureItem}>
+                <LayoutDashboard size={19} />
+                <span>Spend Management</span>
+              </div>
+
+              <div className={styles.featureItem}>
+                <ShieldCheck size={19} />
+                <span>Protected Admin Access</span>
+              </div>
+            </div>
           </div>
 
-          <div className="mb-3 flex items-center gap-2 text-sm text-[#9ce2c7]">
-            <ShieldCheck size={17} />
-            SECURE ADMIN ACCESS
+          <div className={styles.brandFooter}>
+            <span>GRANDWAY © 2026</span>
+            <span>TRAVEL MANAGEMENT PLATFORM</span>
           </div>
-
-          <h1 className="text-3xl font-bold">Welcome back</h1>
-          <p className="mt-2 text-sm leading-6 text-[#c4d7cf]">
-            Sign in to access your financial analytics dashboard.
-          </p>
         </div>
 
-        <form onSubmit={handleLogin} className="space-y-6 px-8 py-8">
-          <div>
-            <label
-              htmlFor="accessKey"
-              className="mb-2 block text-sm font-semibold text-[#263b33]"
-            >
-              Admin access key
-            </label>
+        {/* Right login section */}
+        <div className={styles.formPanel}>
+          <div className={styles.formWrapper}>
+            <div className={styles.mobileBrand}>
+              <span className={styles.logoMark}>G</span>
+              <span className={styles.brandName}>Grandway</span>
+            </div>
 
-            <div className="flex items-center gap-3 rounded-xl border border-[#dce6e0] px-4 focus-within:border-[#079669]">
-              <LockKeyhole size={19} className="text-[#84968d]" />
+            <div className={styles.securityBadge}>
+              <ShieldCheck size={17} />
+              <span>SECURE ADMIN ACCESS</span>
+            </div>
 
-              <input
-                id="accessKey"
-                type="password"
-                value={accessKey}
-                onChange={(event) => setAccessKey(event.target.value)}
-                placeholder="Enter your admin access key"
-                required
-                autoComplete="current-password"
-                className="w-full py-3.5 text-sm text-[#17352a] outline-none"
-              />
+            <div className={styles.heading}>
+              <h2>Welcome back</h2>
+              <p>
+                Sign in to access your financial analytics dashboard.
+              </p>
+            </div>
+
+            <form onSubmit={handleLogin} className={styles.loginForm}>
+              <label htmlFor="accessKey">Admin access key</label>
+
+              <div className={styles.inputWrapper}>
+                <LockKeyhole
+                  size={19}
+                  className={styles.inputIcon}
+                />
+
+                <input
+                  id="accessKey"
+                  type={showPassword ? "text" : "password"}
+                  value={accessKey}
+                  onChange={(event) => {
+                    setAccessKey(event.target.value);
+                    setError("");
+                  }}
+                  placeholder="Enter your admin access key"
+                  autoComplete="current-password"
+                  disabled={loading}
+                  required
+                />
+
+                <button
+                  type="button"
+                  className={styles.visibilityButton}
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={
+                    showPassword ? "Hide access key" : "Show access key"
+                  }
+                >
+                  {showPassword ? (
+                    <EyeOff size={19} />
+                  ) : (
+                    <Eye size={19} />
+                  )}
+                </button>
+              </div>
+
+              {error && (
+                <div className={styles.errorMessage} role="alert">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className={styles.submitButton}
+                disabled={loading || !accessKey.trim()}
+              >
+                <span>
+                  {loading ? "Verifying access..." : "Sign in to Dashboard"}
+                </span>
+                {!loading && <ArrowRight size={19} />}
+              </button>
+            </form>
+
+            <div className={styles.securityNote}>
+              <LockKeyhole size={15} />
+              <span>
+                Your administrator session is protected.
+              </span>
+            </div>
+
+            <div className={styles.formFooter}>
+              Protected administrator workspace
+              <span>·</span>
+              Grandway 2026
             </div>
           </div>
-
-          {error && (
-            <div
-              role="alert"
-              className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-            >
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading || !accessKey.trim()}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#087f5b] px-5 py-3.5 font-semibold text-white transition hover:bg-[#066b4d] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {loading ? "Signing in..." : "Sign in to Dashboard"}
-            {!loading && <ArrowRight size={18} />}
-          </button>
-
-          <p className="text-center text-xs text-[#87968e]">
-            Protected administrator workspace · Grandway 2026
-          </p>
-        </form>
+        </div>
       </section>
     </main>
   );
